@@ -1,8 +1,15 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import api from "@/lib/api"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useState, useEffect } from "react";
+import api from "@/lib/api";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,11 +17,17 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,51 +37,60 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { MoreHorizontal, Search, Download, Trash2, Plus, Loader2 } from "lucide-react"
-import { UploadDocumentModal } from "./upload-document-modal"
+} from "@/components/ui/alert-dialog";
+import {
+  MoreHorizontal,
+  Search,
+  Download,
+  Trash2,
+  Plus,
+  Loader2,
+} from "lucide-react";
+import { UploadDocumentModal } from "./upload-document-modal";
 
 interface Document {
-  id: string
-  fileName: string
-  uploadDate: string
-  fileSize: number
-  fileType: string
-  uploadedBy: string
+  id: string;
+  fileName: string;
+  uploadDate: string;
+  fileSize: number;
+  fileType: string;
+  uploadedBy: string;
 }
 
 function formatFileSize(bytes: number): string {
-  if (bytes === 0) return "0 Bytes"
-  const k = 1024
-  const sizes = ["Bytes", "KB", "MB", "GB"]
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i]
+  if (bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const sizes = ["Bytes", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return (
+    Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i]
+  );
 }
 
 function getFileIcon(fileType: string) {
-  if (fileType.includes("pdf")) return "📄"
-  if (fileType.includes("word") || fileType.includes("document")) return "📝"
-  if (fileType.includes("text")) return "📄"
-  if (fileType.includes("csv") || fileType.includes("spreadsheet")) return "📊"
-  if (fileType.includes("json")) return "🔧"
-  return "📁"
+  if (fileType.includes("pdf")) return "📄";
+  if (fileType.includes("word") || fileType.includes("document")) return "📝";
+  if (fileType.includes("text")) return "📄";
+  if (fileType.includes("csv") || fileType.includes("spreadsheet")) return "📊";
+  if (fileType.includes("json")) return "🔧";
+  return "📁";
 }
 
 export function DocumentsTable() {
-  const [documents, setDocuments] = useState<Document[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
-  const [deleteDocumentId, setDeleteDocumentId] = useState<string | null>(null)
+  const [documents, setDocuments] = useState<Document[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [deleteDocumentId, setDeleteDocumentId] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchDocuments()
-  }, [])
+    fetchDocuments();
+  }, []);
 
   const fetchDocuments = async () => {
     try {
-      setIsLoading(true)
-      const response = await api.get('/documents')
+      setIsLoading(true);
+      const response = await api.get("/documents");
       const mappedDocs = response.data.map((doc: any) => ({
         id: doc.id.toString(),
         fileName: doc.originalName || doc.filename,
@@ -76,35 +98,40 @@ export function DocumentsTable() {
         fileSize: 0, // Backend needs to send file size
         fileType: doc.mimeType,
         uploadedBy: "admin",
-      }))
-      setDocuments(mappedDocs)
+      }));
+      setDocuments(mappedDocs);
     } catch (error) {
-      console.error("Failed to fetch documents", error)
+      console.error("Failed to fetch documents", error);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   const filteredDocuments = documents.filter((doc) =>
     doc.fileName.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
+  );
 
   const handleDeleteDocument = async (documentId: string) => {
     if (deleteDocumentId) {
       try {
-        await api.delete(`/documents/${deleteDocumentId}`)
-        setDocuments(documents.filter((doc) => doc.id !== deleteDocumentId))
-        setDeleteDocumentId(null)
+        await api.delete(`/documents/${deleteDocumentId}`);
+        setDocuments(documents.filter((doc) => doc.id !== deleteDocumentId));
+        setDeleteDocumentId(null);
       } catch (error) {
-        console.error("Failed to delete document", error)
+        console.error("Failed to delete document", error);
       }
     }
-  }
+  };
 
   const handleUploadComplete = (newDocument: any) => {
-    fetchDocuments()
-    setIsUploadModalOpen(false)
-  }
+    fetchDocuments();
+    setIsUploadModalOpen(false);
+  };
+
+  const handleDownload = (documentId: string, fileName: string) => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+    window.open(`${apiUrl}/documents/${documentId}/download`, "_blank");
+  };
 
   return (
     <>
@@ -113,9 +140,14 @@ export function DocumentsTable() {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Documents</CardTitle>
-              <CardDescription>Manage uploaded documents and files for your bot</CardDescription>
+              <CardDescription>
+                Manage uploaded documents and files for your bot
+              </CardDescription>
             </div>
-            <Button onClick={() => setIsUploadModalOpen(true)} className="flex items-center gap-2">
+            <Button
+              onClick={() => setIsUploadModalOpen(true)}
+              className="flex items-center gap-2"
+            >
               <Plus className="h-4 w-4" />
               Upload New Document
             </Button>
@@ -151,16 +183,25 @@ export function DocumentsTable() {
                   <TableRow key={document.id}>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
-                        <span className="text-lg">{getFileIcon(document.fileType)}</span>
+                        <span className="text-lg">
+                          {getFileIcon(document.fileType)}
+                        </span>
                         {document.fileName}
                       </div>
                     </TableCell>
-                    <TableCell>{new Date(document.uploadDate).toLocaleDateString()}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{formatFileSize(document.fileSize)}</Badge>
+                      {new Date(document.uploadDate).toLocaleDateString()}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{document.fileType.split("/")[1]?.toUpperCase() || "Unknown"}</Badge>
+                      <Badge variant="outline">
+                        {formatFileSize(document.fileSize)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">
+                        {document.fileType.split("/")[1]?.toUpperCase() ||
+                          "Unknown"}
+                      </Badge>
                     </TableCell>
                     <TableCell>{document.uploadedBy}</TableCell>
                     <TableCell className="text-right">
@@ -173,7 +214,11 @@ export function DocumentsTable() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() =>
+                              handleDownload(document.id, document.fileName)
+                            }
+                          >
                             <Download className="mr-2 h-4 w-4" />
                             Download
                           </DropdownMenuItem>
@@ -196,7 +241,9 @@ export function DocumentsTable() {
 
           {filteredDocuments.length === 0 && (
             <div className="text-center py-8 text-muted-foreground">
-              {searchTerm ? "No documents found matching your search." : "No documents uploaded yet."}
+              {searchTerm
+                ? "No documents found matching your search."
+                : "No documents uploaded yet."}
             </div>
           )}
         </CardContent>
@@ -208,18 +255,24 @@ export function DocumentsTable() {
         onUploadComplete={handleUploadComplete}
       />
 
-      <AlertDialog open={!!deleteDocumentId} onOpenChange={() => setDeleteDocumentId(null)}>
+      <AlertDialog
+        open={!!deleteDocumentId}
+        onOpenChange={() => setDeleteDocumentId(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the document from your bot's knowledge base.
+              This action cannot be undone. This will permanently delete the
+              document from your bot's knowledge base.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => deleteDocumentId && handleDeleteDocument(deleteDocumentId)}
+              onClick={() =>
+                deleteDocumentId && handleDeleteDocument(deleteDocumentId)
+              }
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete
@@ -228,5 +281,5 @@ export function DocumentsTable() {
         </AlertDialogContent>
       </AlertDialog>
     </>
-  )
+  );
 }

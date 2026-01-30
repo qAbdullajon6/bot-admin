@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { toast } from "sonner"
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { toast } from "sonner";
 import {
   BarChart3,
   Users,
@@ -22,8 +22,8 @@ import {
   Moon,
   Sun,
   LogOut,
-} from "lucide-react"
-import { useTheme } from "next-themes"
+} from "lucide-react";
+import { useTheme } from "next-themes";
 
 const navigation = [
   {
@@ -71,40 +71,44 @@ const navigation = [
     href: "/settings",
     icon: Settings,
   },
-]
+];
 
 interface SidebarProps {
-  className?: string
-  onNavigate?: () => void
+  className?: string;
+  onNavigate?: () => void;
 }
 
 export function AdminSidebar({ className, onNavigate }: SidebarProps) {
-  const pathname = usePathname()
-  const router = useRouter()
-  const { setTheme, theme } = useTheme()
-  const [mounted, setMounted] = useState(false)
+  const pathname = usePathname();
+  const router = useRouter();
+  const { setTheme, theme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true)
-  }, [])
+    setMounted(true);
+  }, []);
 
   const handleThemeToggle = () => {
-    if (!mounted) return
-    setTheme(theme === "dark" ? "light" : "dark")
-  }
+    if (!mounted) return;
+    setTheme(theme === "dark" ? "light" : "dark");
+  };
 
   const handleLogout = () => {
-    localStorage.removeItem("token")
-    toast.success("Logged out successfully")
-    router.push("/login")
-  }
+    localStorage.removeItem("token");
+    toast.success("Logged out successfully");
+    router.push("/login");
+  };
 
   return (
     <div className={cn("flex flex-col h-full", className)}>
       <div className="space-y-4 py-4 flex flex-col flex-1">
         <div className="px-3 py-2 flex-1">
           <div className="flex items-center gap-2 px-4 py-2">
-            <Bot className="h-6 w-6 text-primary" />
+            <img
+              src="/favicon.ico"
+              alt="Bot Logo"
+              className="h-8 w-8 object-cover rounded-xl border shadow-sm"
+            />
             <h2 className="text-lg font-semibold tracking-tight">Bot Admin</h2>
           </div>
           <div className="space-y-1 mt-4">
@@ -158,15 +162,15 @@ export function AdminSidebar({ className, onNavigate }: SidebarProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 export function MobileSidebar() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
 
   const handleNavigate = () => {
-    setOpen(false)
-  }
+    setOpen(false);
+  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -185,5 +189,5 @@ export function MobileSidebar() {
         </ScrollArea>
       </SheetContent>
     </Sheet>
-  )
+  );
 }
